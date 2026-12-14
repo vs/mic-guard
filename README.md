@@ -24,24 +24,27 @@ and never opens a microphone. It's a single Swift file with no dependencies.
 ### With mise
 
 ```sh
-mise use -g github:vs/mic-guard
+mise use -g 'github:vs/mic-guard[bin_path=mic-guard.app/Contents/MacOS]'
 ```
 
 ### From a release
 
 Download `mic-guard-<version>-macos-universal.tar.gz` from
 [Releases](https://github.com/vs/mic-guard/releases). It runs on Apple
-silicon and Intel Macs with macOS 12 or later.
+silicon and Intel Macs with macOS 12 or later. It holds `mic-guard.app`, a
+small app bundle around the command-line binary, so System Settings > General
+> Login Items shows mic-guard with its icon instead of an unnamed process.
 
 ```sh
-curl -fsSLO https://github.com/vs/mic-guard/releases/download/v0.1.0/mic-guard-0.1.0-macos-universal.tar.gz
-tar -xzf mic-guard-0.1.0-macos-universal.tar.gz mic-guard
-mkdir -p ~/.local/bin && mv mic-guard ~/.local/bin/
+curl -fsSLO https://github.com/vs/mic-guard/releases/download/v0.2.0/mic-guard-0.2.0-macos-universal.tar.gz
+tar -xzf mic-guard-0.2.0-macos-universal.tar.gz mic-guard.app
+mkdir -p ~/.local/lib ~/.local/bin && mv mic-guard.app ~/.local/lib/
+ln -sf ~/.local/lib/mic-guard.app/Contents/MacOS/mic-guard ~/.local/bin/mic-guard
 ```
 
-The binary is ad-hoc signed, not notarized. `curl` doesn't mark downloads as
-quarantined, but a browser does. If macOS refuses to open the file, run
-`xattr -d com.apple.quarantine ~/.local/bin/mic-guard`.
+The app is ad-hoc signed, not notarized. `curl` doesn't mark downloads as
+quarantined, but a browser does. If macOS refuses to open it, run
+`xattr -dr com.apple.quarantine ~/.local/lib/mic-guard.app`.
 
 ### From source
 
@@ -52,8 +55,9 @@ git clone https://github.com/vs/mic-guard && cd mic-guard
 make install
 ```
 
-`make install` builds the binary, copies it to `~/.local/bin`, and loads a
-LaunchAgent that starts it now and at every login.
+`make install` builds the app, copies it to `~/.local/lib`, links the binary
+into `~/.local/bin`, and loads a LaunchAgent that starts it now and at every
+login.
 
 ## Usage
 
@@ -82,10 +86,10 @@ mic-guard logs each switch to stdout:
 make install DEVICES="Bose Sony"
 make status        # is it running
 make log           # recent switches (~/Library/Logs/mic-guard.log)
-make uninstall     # stop it and remove the binary and LaunchAgent
+make uninstall     # stop it and remove the app and LaunchAgent
 ```
 
-To run a release binary at login, save this as
+To run a release at login, save this as
 `~/Library/LaunchAgents/local.mic-guard.plist`, replacing `USER` with your
 username:
 
@@ -98,7 +102,7 @@ username:
 	<string>local.mic-guard</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/Users/USER/.local/bin/mic-guard</string>
+		<string>/Users/USER/.local/lib/mic-guard.app/Contents/MacOS/mic-guard</string>
 		<string>Bose</string>
 	</array>
 	<key>RunAtLoad</key>
@@ -120,10 +124,11 @@ With mise's bootstrap, declare the agent instead:
 
 ```toml
 [tools]
-"github:vs/mic-guard" = "latest"
+"github:vs/mic-guard" = { version = "latest", bin_path = "mic-guard.app/Contents/MacOS" }
 
 [bootstrap.macos.launchd.agents.mic-guard]
-program = "~/.local/share/mise/shims/mic-guard"
+# The binary inside the app, not mise's shim, so Login Items shows mic-guard.
+program = "~/.local/share/mise/installs/github-vs-mic-guard/latest/mic-guard.app/Contents/MacOS/mic-guard"
 args = ["Bose"]
 run_at_load = true
 keep_alive = true
@@ -143,6 +148,13 @@ stderr_path = "~/Library/Logs/mic-guard.log"
   Stop mic-guard to use it.
 - With the lid closed, the built-in microphone may be unavailable. mic-guard
   then logs that it found none and leaves the input alone.
+
+## Icon
+
+`assets/artwork.png` is the full-bleed artwork, generated with Higgsfield
+(GPT Image). `make icon` cuts it to the macOS icon shape and margins
+(`assets/squircle.swift`) and writes `assets/AppIcon.png` and
+`assets/AppIcon.icns`.
 
 ## Releasing
 

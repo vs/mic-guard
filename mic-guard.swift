@@ -13,7 +13,7 @@
 import CoreAudio
 import Foundation
 
-let version = "0.1.0"
+let version = "0.2.0"
 
 let usage = """
     usage: mic-guard <device-name-pattern>...
