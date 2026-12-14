@@ -32,8 +32,10 @@ mise use -g 'github:vs/mic-guard[bin_path=mic-guard.app/Contents/MacOS]'
 Download `mic-guard-<version>-macos-universal.tar.gz` from
 [Releases](https://github.com/vs/mic-guard/releases). It runs on Apple
 silicon and Intel Macs with macOS 12 or later. It holds `mic-guard.app`, a
-small app bundle around the command-line binary, so System Settings > General
-> Login Items shows mic-guard with its icon instead of an unnamed process.
+small app bundle around the command-line binary, with an icon (shown in
+Finder) and a Get Info line that links this repository. System Settings >
+General > Login Items lists the background job as mic-guard, without an icon:
+macOS shows no icons there for LaunchAgents.
 
 ```sh
 curl -fsSLO https://github.com/vs/mic-guard/releases/download/v0.2.0/mic-guard-0.2.0-macos-universal.tar.gz
@@ -127,7 +129,7 @@ With mise's bootstrap, declare the agent instead:
 "github:vs/mic-guard" = { version = "latest", bin_path = "mic-guard.app/Contents/MacOS" }
 
 [bootstrap.macos.launchd.agents.mic-guard]
-# The binary inside the app, not mise's shim, so Login Items shows mic-guard.
+# The binary inside the app, not mise's shim.
 program = "~/.local/share/mise/installs/github-vs-mic-guard/latest/mic-guard.app/Contents/MacOS/mic-guard"
 args = ["Bose"]
 run_at_load = true

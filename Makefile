@@ -17,8 +17,8 @@ ARCHIVE  := mic-guard-$(VERSION)-macos-universal.tar.gz
 
 build: build/mic-guard.app
 
-# One binary for Apple silicon and Intel in an app bundle, so Login Items
-# shows mic-guard with its icon. Signed ad hoc.
+# One binary for Apple silicon and Intel in an app bundle with an icon and a
+# Get Info line that links the repository. Signed ad hoc.
 build/mic-guard.app: mic-guard.swift Info.plist.in assets/AppIcon.icns
 	@rm -rf $@ build/bin && mkdir -p $@/Contents/MacOS $@/Contents/Resources build/bin
 	swiftc -O -target arm64-apple-macos$(MIN_OS) -o build/bin/mic-guard-arm64 mic-guard.swift

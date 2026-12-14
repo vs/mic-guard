@@ -11,9 +11,8 @@ All notable changes to mic-guard are recorded here. The format follows
 ### Changed
 
 - Releases hold `mic-guard.app`, an ad-hoc signed app bundle around the
-  binary, with an icon and a Get Info line that links this repository. System
-  Settings > General > Login Items then shows mic-guard with its icon.
-  `make install` puts the app in `~/.local/lib` and links the binary into
+  binary, with an icon (shown in Finder) and a Get Info line that links this
+  repository. `make install` puts the app in `~/.local/lib` and links the binary into
   `~/.local/bin`.
 
 ### Added
